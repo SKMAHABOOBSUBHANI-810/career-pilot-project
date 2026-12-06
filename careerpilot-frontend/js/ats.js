@@ -1,3 +1,5 @@
+const currentUserId =
+localStorage.getItem("userId");
 document
 .getElementById("resumeFile")
 .addEventListener(
@@ -6,16 +8,23 @@ function(){
 
     if(this.files.length > 0){
 
-        document.getElementById(
-        "selectedFile"
-        ).innerHTML =
-
-        "Selected File : "
-        + this.files[0].name;
+        document.getElementById("selectedFile").textContent =
+        "Selected File : " + this.files[0].name;
     }
 });
 
 async function analyzeResume(){
+
+    const button =
+    document.querySelector(
+    ".recent-box button"
+    );
+
+    ui.setButtonLoading(
+    button,
+    true,
+    "Analyzing resume"
+    );
 
     try{
 
@@ -31,8 +40,9 @@ async function analyzeResume(){
 
         if(!file){
 
-            alert(
-            "Please select a PDF resume."
+            ui.toast(
+            "Please select a PDF resume.",
+            "error"
             );
 
             return;
@@ -51,18 +61,54 @@ async function analyzeResume(){
             jobDescription
         );
 
+        formData.append(
+            "userId",
+            localStorage.getItem(
+                "userId"
+            )
+        );
         const response =
         await fetch(
         "http://localhost:8080/api/ats/upload",
         {
-
             method:"POST",
-
             body:formData
         });
 
-        const result =
-        await response.json();
+        console.log(
+        "Status:",
+        response.status
+        );
+
+const text =
+await response.text();
+
+console.log(
+"Response:",
+text
+);
+
+if(!text || text.trim() === ""){
+
+    console.error(
+    "Backend returned empty response."
+    );
+
+    ui.toast(
+    "Backend returned empty response.",
+    "error"
+    );
+
+    return;
+}
+
+const result =
+JSON.parse(text);
+
+        console.log(
+        "Result:",
+        result
+        );
 
         document.getElementById(
         "atsScore"
@@ -129,13 +175,29 @@ async function analyzeResume(){
         ).innerHTML =
         result.recruiterFeedback;
 
+        ui.toast(
+        "Resume analysis completed."
+        );
+
     }
     catch(error){
 
-        console.log(error);
+        console.log(
+        "ERROR:",
+        error
+        );
 
-        alert(
-        "Resume analysis failed."
+        ui.toast(
+        "Resume analysis failed.",
+        "error"
+        );
+    }
+    finally{
+
+        ui.setButtonLoading(
+        button,
+        false
         );
     }
 }
+

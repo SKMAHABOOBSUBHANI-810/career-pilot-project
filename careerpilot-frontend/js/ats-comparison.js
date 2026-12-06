@@ -1,3 +1,8 @@
+if(!localStorage.getItem("userId")){
+
+    window.location.href =
+    "login.html";
+}
 async function loadComparison(){
 
     try{
@@ -11,6 +16,9 @@ async function loadComparison(){
         await response.json();
 
         let rows = "";
+        if (!scores.length) {
+            rows = ui.emptyState("No resume scores available for comparison.", 2);
+        }
 
         scores.forEach(item => {
 
@@ -18,13 +26,13 @@ async function loadComparison(){
 
             <tr>
 
-                <td>${item.resumeId}</td>
+                <td>${ui.escapeHtml(item.resumeId)}</td>
 
                 <td>
 
                     <span class="score-badge">
 
-                        ${item.atsScore}
+                        ${ui.escapeHtml(item.atsScore)}
 
                     </span>
 
@@ -45,9 +53,7 @@ async function loadComparison(){
 
         console.log(error);
 
-        alert(
-        "Unable to load ATS Comparison."
-        );
+        ui.toast("Unable to load ATS comparison.", "error");
     }
 }
 

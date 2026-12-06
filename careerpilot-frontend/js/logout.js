@@ -1,11 +1,19 @@
-function logout() {
+async function logout() {
+  const confirmLogout = await ui.confirmAction({
+    title: "Log Out of CareerPilot AI?",
+    message: "Are you sure you want to log out? You will need to sign in again to access your dashboard.",
+    confirmText: "Log Out",
+    cancelText: "Stay Logged In"
+  });
 
-    localStorage.clear();
+  if (!confirmLogout) {
+    return;
+  }
 
-    alert(
-        "Logged Out Successfully"
-    );
+  localStorage.clear();
+  ui.toast("Logged out successfully.");
 
-    window.location.href =
-        "login.html";
+  setTimeout(() => {
+    window.location.href = "login.html";
+  }, 700);
 }

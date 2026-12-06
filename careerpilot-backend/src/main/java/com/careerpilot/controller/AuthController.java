@@ -28,10 +28,11 @@ public class AuthController {
 
 	// Login API
 	@PostMapping("/login")
-	public String login(@RequestBody LoginRequest loginRequest) {
+	public User login(
+	        @RequestBody LoginRequest loginRequest) {
 
-		return authService.login(
-				loginRequest.getEmail(),
-				loginRequest.getPassword());
+	    return authService.login(
+	            loginRequest.getEmail(),
+	            loginRequest.getPassword());
 	}
 }

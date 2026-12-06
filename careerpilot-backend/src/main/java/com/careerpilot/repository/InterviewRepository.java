@@ -54,7 +54,8 @@ public class InterviewRepository {
 					interview.setCompanyName(rs.getString("company_name"));
 					interview.setRoundName(rs.getString("round_name"));
 					interview.setInterviewDate(rs.getDate("interview_date"));
-					interview.setInterviewTime(rs.getTime("interview_time"));
+					interview.setInterviewTime(
+					        rs.getString("interview_time"));
 					interview.setMeetingLink(rs.getString("meeting_link"));
 					interview.setStatus(rs.getString("status"));
 					interview.setFeedback(rs.getString("feedback"));
@@ -121,7 +122,7 @@ public class InterviewRepository {
 							rs.getDate("interview_date"));
 
 					interview.setInterviewTime(
-							rs.getTime("interview_time"));
+					        rs.getString("interview_time"));
 
 					interview.setMeetingLink(
 							rs.getString("meeting_link"));
@@ -136,5 +137,15 @@ public class InterviewRepository {
 
 				},
 				"%" + companyName + "%");
+	}
+	public int deleteInterview(
+	        int interviewId) {
+
+	    String sql =
+	            "DELETE FROM interviews WHERE id=?";
+
+	    return jdbcTemplate.update(
+	            sql,
+	            interviewId);
 	}
 }

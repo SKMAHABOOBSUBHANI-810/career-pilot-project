@@ -1,5 +1,6 @@
 package com.careerpilot.controller;
-
+import com.careerpilot.model.Resume;
+import com.careerpilot.service.ResumeService;
 import java.io.File;
 import java.util.List;
 
@@ -22,7 +23,8 @@ public class AtsController {
 
 	@Autowired
 	private AtsService atsService;
-
+	@Autowired
+	private ResumeService resumeService;
 	@PostMapping
 	public String saveAnalysis(
 			@RequestBody AtsAnalysis analysis) {
@@ -41,31 +43,62 @@ public class AtsController {
 
 	@PostMapping("/analyze-pdf")
 	public AtsResult analyzePdfResume(
-			@RequestBody PdfAtsRequest request)
-			throws Exception {
+	        @RequestBody PdfAtsRequest request)
+	        throws Exception {
 
-		return atsService.analyzePdfResume(
-				request.getPdfPath(),
-				request.getJobDescription());
+	    return atsService.analyzePdfResume(
+	            request.getPdfPath(),
+	            request.getJobDescription(),
+	            1);
 	}
-
 	@PostMapping("/upload")
+
 	public AtsResult uploadResume(
-			@RequestParam("resume") MultipartFile resume,
-			@RequestParam("jobDescription") String jobDescription)
-			throws Exception {
 
-		File tempFile =
-				File.createTempFile(
-						"resume",
-						".pdf");
+	 @RequestParam("resume") MultipartFile resume,
 
-		resume.transferTo(tempFile);
+	 @RequestParam("jobDescription") String jobDescription,
 
-		return atsService.analyzePdfResume(
-				tempFile.getAbsolutePath(),
-				jobDescription);
+	 @RequestParam("userId") int userId)
+
+	 throws Exception {
+
+	 File tempFile =
+
+	 File.createTempFile(
+
+	 "resume",
+
+	 ".pdf");
+
+	 resume.transferTo(tempFile);
+
+	 Resume resumeRecord =
+
+	 new Resume();
+
+	 resumeRecord.setUserId(
+	 userId);
+
+	 resumeRecord.setResumeName(
+	 resume.getOriginalFilename());
+
+	 resumeRecord.setFilePath(
+	 tempFile.getAbsolutePath());
+
+	 resumeRecord.setVersionNumber(
+	 1);
+
+	 resumeService.saveResume(
+	 resumeRecord);
+
+	 return atsService.analyzePdfResume(
+			    tempFile.getAbsolutePath(),
+			    jobDescription,
+			    userId);
+
 	}
+
 
 	@GetMapping("/history")
 	public List<AtsAnalysis> getHistory() {
@@ -80,5 +113,11 @@ public class AtsController {
 	@GetMapping("/best-resume")
 	public AtsLeaderboard getBestResume() {
 		return atsService.getBestResume();
+	}
+	@DeleteMapping("/history")
+
+	public String clearHistory() {
+
+		return atsService.clearHistory();
 	}
 }

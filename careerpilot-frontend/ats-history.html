@@ -34,9 +34,9 @@
     <a href="ats-history.html">📈 ATS History</a>
 
     <a href="resume-history.html">📁 Resume History</a>
-    <a href="ats-comparison.html">
-    ⚖ ATS Comparison
-</a>
+
+    <a href="ats-comparison.html">⚖ ATS Comparison</a>
+
     <a href="#" onclick="logout()">
         🚪 Logout
     </a>
@@ -49,6 +49,12 @@
 
     <br>
 
+    <button onclick="clearAtsHistory()">
+        Clear ATS History
+    </button>
+
+    <br><br>
+
     <div class="recent-box">
 
         <table>
@@ -58,10 +64,15 @@
                 <tr>
 
                     <th>ID</th>
+
                     <th>Resume ID</th>
+
                     <th>ATS Score</th>
+
                     <th>Matched Skills</th>
+
                     <th>Missing Skills</th>
+
                     <th>Feedback</th>
 
                 </tr>
@@ -78,10 +89,9 @@
 
 </div>
 
+<script src="js/ui.js"></script>
 <script src="js/ats-history.js"></script>
-
 <script src="js/logout.js"></script>
 
 </body>
-
 </html>

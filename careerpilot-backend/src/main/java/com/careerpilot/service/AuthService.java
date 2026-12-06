@@ -1,5 +1,5 @@
 package com.careerpilot.service;
-
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -8,10 +8,11 @@ import com.careerpilot.repository.UserRepository;
 
 @Service
 public class AuthService {
-
 	@Autowired
 	private UserRepository userRepository;
 
+	private BCryptPasswordEncoder encoder =
+	        new BCryptPasswordEncoder();
 	// Register User
 	public String register(User user) {
 
@@ -28,8 +29,12 @@ public class AuthService {
 
 		user.setRole("CANDIDATE");
 
-		int result = userRepository.saveUser(user);
+		user.setPassword(
+		        encoder.encode(
+		                user.getPassword()));
 
+		int result =
+		        userRepository.saveUser(user);
 		if (result > 0) {
 			return "User Registered Successfully";
 		}
@@ -38,18 +43,32 @@ public class AuthService {
 	}
 
 	// Login User
-	public String login(String email, String password) {
+	public User login(
+	        String email,
+	        String password) {
 
-		User user = userRepository.findByEmail(email);
+	    User user =
+	            userRepository.findByEmail(
+	                    email);
 
-		if (user == null) {
-			return "User Not Found";
-		}
+	    if(user == null) {
 
-		if (!user.getPassword().equals(password)) {
-			return "Invalid Password";
-		}
+	        throw new RuntimeException(
+	                "User Not Found");
+	    }
 
-		return "Login Successful";
+	    if(!encoder.matches(
+	            password,
+	            user.getPassword())) {
+
+	        throw new RuntimeException(
+	                "Invalid Password");
+	    }
+
+	    System.out.println(
+	            "User Found: "
+	            + user.getEmail());
+
+	    return user;
 	}
 }

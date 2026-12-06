@@ -3,8 +3,8 @@ package com.careerpilot.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.careerpilot.model.DashboardRepository;
 import com.careerpilot.model.DashboardStats;
-import com.careerpilot.repository.DashboardRepository;
 
 @Service
 public class DashboardService {

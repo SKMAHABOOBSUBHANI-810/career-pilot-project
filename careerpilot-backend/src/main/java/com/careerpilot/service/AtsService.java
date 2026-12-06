@@ -1,11 +1,9 @@
 package com.careerpilot.service;
-
+import com.careerpilot.service.ResumeService;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.careerpilot.model.AtsAnalysis;
 import com.careerpilot.model.AtsComparison;
 import com.careerpilot.model.AtsLeaderboard;
@@ -21,7 +19,8 @@ public class AtsService {
 
 	@Autowired
 	private AtsAnalysisRepository repository;
-
+	@Autowired
+	private ResumeService resumeService;
 	public String saveAnalysis(AtsAnalysis analysis) {
 
 		int result =
@@ -37,7 +36,7 @@ public class AtsService {
 
 	public AtsResult analyzeResume(
 			String resumeText,
-			String jobDescription) {
+			String jobDescription, int userId) {
 
 		AtsResult result =
 				new AtsResult();
@@ -81,31 +80,37 @@ public class AtsService {
 				skillMatchPercentage);
 
 		int sectionScore =
-				ResumeSectionChecker.calculateSectionScore(
-				    resumeText);
+				ResumeSectionChecker
+				.calculateSectionScore(
+						resumeText);
 
-				result.setResumeQualityScore(
-				    sectionScore);
+		result.setResumeQualityScore(
+				sectionScore);
 
 		int projectScore =
-				ResumeQualityAnalyzer.calculateProjectScore(
-				    resumeText);
+				ResumeQualityAnalyzer
+				.calculateProjectScore(
+						resumeText);
 
-				result.setProjectScore(
-				    projectScore);
-				int experienceScore =
-						ResumeQualityAnalyzer.calculateExperienceScore(
-						    resumeText);
+		result.setProjectScore(
+				projectScore);
 
-						result.setExperienceScore(
-						    experienceScore);
+		int experienceScore =
+				ResumeQualityAnalyzer
+				.calculateExperienceScore(
+						resumeText);
 
-						int achievementScore =
-								ResumeQualityAnalyzer.calculateAchievementScore(
-								    resumeText);
+		result.setExperienceScore(
+				experienceScore);
 
-								result.setAchievementScore(
-								    achievementScore);
+		int achievementScore =
+				ResumeQualityAnalyzer
+				.calculateAchievementScore(
+						resumeText);
+
+		result.setAchievementScore(
+				achievementScore);
+
 		int atsScore =
 				(int)(
 				(skillMatchPercentage * 0.50)
@@ -139,34 +144,34 @@ public class AtsService {
 			strengths.append(
 					"Relevant skills found: ")
 					.append(
-					String.join(
-							", ",
-							matchedSkills))
+							String.join(
+									", ",
+									matchedSkills))
 					.append(". ");
 		}
 
 		if(projectScore >= 15) {
 
 			strengths.append(
-			"Strong technical projects detected. ");
+					"Strong technical projects detected. ");
 		}
 
 		if(experienceScore >= 12) {
 
 			strengths.append(
-			"Good use of action-oriented experience descriptions. ");
+					"Good use of action-oriented experience descriptions. ");
 		}
 
 		if(achievementScore >= 8) {
 
 			strengths.append(
-			"Resume includes measurable achievements. ");
+					"Resume includes measurable achievements. ");
 		}
 
 		if(strengths.length() == 0) {
 
 			strengths.append(
-			"Basic resume structure detected.");
+					"Basic resume structure detected.");
 		}
 
 		result.setStrengths(
@@ -180,72 +185,123 @@ public class AtsService {
 			weaknesses.append(
 					"Missing skills: ")
 					.append(
-					String.join(
-							", ",
-							missingSkills))
+							String.join(
+									", ",
+									missingSkills))
 					.append(". ");
 		}
 
 		if(sectionScore < 25) {
 
 			weaknesses.append(
-			"Resume is missing important sections. ");
+					"Resume is missing important sections. ");
 		}
 
 		if(achievementScore < 5) {
 
 			weaknesses.append(
-			"Few quantified achievements detected. ");
+					"Few quantified achievements detected. ");
 		}
 
 		if(experienceScore < 8) {
 
 			weaknesses.append(
-			"Experience descriptions can be improved. ");
+					"Experience descriptions can be improved. ");
 		}
 
 		result.setWeaknesses(
 				weaknesses.toString());
 
 		StringBuilder recommendations =
-				new StringBuilder();
+		        new StringBuilder();
 
-		for(String skill : missingSkills) {
+		recommendations.append(
+		        "AI Career Assessment: ");
 
-			recommendations
-					.append("Add ")
-					.append(skill)
-					.append(
-					" through projects, internships or certifications. ");
+		if(skillMatchPercentage >= 80) {
+
+		    recommendations.append(
+		            "Your resume is strongly aligned with the job description and demonstrates good technical relevance. Focus on improving project impact, measurable achievements and interview preparation to increase recruiter interest. ");
+		}
+		else if(skillMatchPercentage >= 60) {
+
+		    recommendations.append(
+		            "Your profile partially aligns with this role. Addressing a few important gaps could significantly improve ATS ranking and interview opportunities. ");
+		}
+		else {
+
+		    recommendations.append(
+		            "There is a noticeable gap between your profile and the job requirements. Prioritise acquiring the most requested skills before targeting similar roles. ");
 		}
 
-		if(sectionScore < 25) {
+		if(missingSkills.contains("rest api")) {
 
-			recommendations.append(
-			"Include Education, Skills, Projects, Experience and Certifications sections. ");
+		    recommendations.append(
+		            "REST API development is expected for most Java Backend and Full Stack positions. Build a Spring Boot project featuring authentication, exception handling, CRUD operations and database integration. ");
 		}
 
-		if(achievementScore < 5) {
+		if(missingSkills.contains("mysql")
+		        || missingSkills.contains("postgresql")) {
 
-			recommendations.append(
-			"Add measurable achievements using percentages, numbers and project impact. ");
+		    recommendations.append(
+		            "Your database experience is not clearly visible. Strengthen your profile with projects involving schema design, SQL joins, stored procedures, indexing and query optimisation. ");
+		}
+
+		if(missingSkills.contains("git")
+		        || missingSkills.contains("github")) {
+
+		    recommendations.append(
+		            "Recruiters expect familiarity with collaborative development workflows. Demonstrate Git usage through active GitHub repositories, pull requests, branching strategies and meaningful commit history. ");
+		}
+
+		if(missingSkills.contains("linux")) {
+
+		    recommendations.append(
+		            "Many companies assess Linux fundamentals during interviews. Gain hands-on experience with shell commands, process management, file permissions and deployment-related tasks. ");
+		}
+
+		if(missingSkills.contains("aws")
+		        || missingSkills.contains("azure")) {
+
+		    recommendations.append(
+		            "Cloud deployment experience can significantly improve recruiter appeal. Consider deploying one of your projects on AWS or Azure and document the architecture and deployment process on your resume. ");
+		}
+
+		if(projectScore < 15) {
+
+		    recommendations.append(
+		            "Your projects section should better demonstrate problem-solving ability. Focus on projects with real-world use cases, measurable outcomes and clearly documented technical challenges. ");
 		}
 
 		if(experienceScore < 8) {
 
-			recommendations.append(
-			"Use action verbs such as Developed, Designed, Built and Implemented. ");
+		    recommendations.append(
+		            "Experience descriptions should emphasise achievements rather than responsibilities. Begin statements with strong action verbs and include measurable impact wherever possible. ");
 		}
 
+		if(achievementScore < 5) {
+
+		    recommendations.append(
+		            "Your resume would benefit from more quantifiable accomplishments. Include statistics, performance improvements, automation gains, user impact or other measurable results. ");
+		}
+
+		if(sectionScore < 25) {
+
+		    recommendations.append(
+		            "Resume structure should be strengthened by including a Professional Summary, Skills, Projects, Experience, Education, Certifications and Achievements section. ");
+		}
+
+		recommendations.append(
+		        "Priority Action Plan: Focus first on the highest-impact missing skills, strengthen project quality, quantify achievements and tailor your resume specifically to each job description before applying.");
+
 		result.setRecommendations(
-				recommendations.toString());
+		        recommendations.toString());
 
 		int predictedScore =
-				atsScore
-				+ (missingSkills.size() * 5);
+				atsScore +
+				(missingSkills.size() * 5);
 
 		if(predictedScore > 100) {
-
 			predictedScore = 100;
 		}
 
@@ -255,34 +311,99 @@ public class AtsService {
 		if(atsScore >= 85) {
 
 			result.setRecruiterFeedback(
-			"Excellent profile. Resume demonstrates strong technical relevance and recruiter appeal.");
+					"Excellent profile. Resume demonstrates strong technical relevance and recruiter appeal.");
 
 		} else if(atsScore >= 70) {
 
 			result.setRecruiterFeedback(
-			"Good profile. Improving missing skills and achievements can significantly increase interview chances.");
+					"Good profile. Improving missing skills and achievements can significantly increase interview chances.");
 
 		} else {
 
 			result.setRecruiterFeedback(
-			"Resume requires improvement. Focus on skills, projects, measurable achievements and experience descriptions.");
+					"Resume requires improvement. Focus on skills, projects, measurable achievements and experience descriptions.");
 		}
+
+		/*
+		 * SAVE EVERY ANALYSIS
+		 */
+
+		AtsAnalysis analysis =
+		        new AtsAnalysis();
+
+		Integer latestResumeId =
+		        resumeService
+		        .getLatestResumeIdByUser(
+		                userId);
+
+		if(latestResumeId == null){
+
+		    throw new RuntimeException(
+		            "No resume found for user "
+		            + userId);
+		}
+
+		analysis.setResumeId(
+		        latestResumeId);
+
+		System.out.println(
+		        "Latest Resume ID = "
+		        + latestResumeId);
+
+		analysis.setJobDescriptionId(
+		        1);
+
+		analysis.setAtsScore(
+				result.getAtsScore());
+
+		analysis.setMatchedKeywords(
+				result.getMatchedKeywords());
+
+		analysis.setMissingKeywords(
+				result.getMissingKeywords());
+
+		analysis.setRecruiterFeedback(
+				result.getRecruiterFeedback());
+		System.out.println(
+				"Resume ID Sent = "
+				+ analysis.getResumeId());
+		repository.saveAnalysis(
+				analysis);
 
 		return result;
 	}
 
 	public AtsResult analyzePdfResume(
-			String pdfPath,
-			String jobDescription)
-			throws Exception {
+	        String pdfPath,
+	        String jobDescription,
+	        int userId)
+	        throws Exception {
 
-		String resumeText =
-				PdfTextExtractor
-				.extractText(pdfPath);
+	    System.out.println(
+	            "ATS Upload Started");
 
-		return analyzeResume(
-				resumeText,
-				jobDescription);
+	    System.out.println(
+	            "User ID = " + userId);
+
+	    String resumeText =
+	            PdfTextExtractor.extractText(
+	                    pdfPath);
+
+	    System.out.println(
+	            "Resume Text Length = "
+	            + resumeText.length());
+
+	    AtsResult result =
+	            analyzeResume(
+	                    resumeText,
+	                    jobDescription,
+	                    userId);
+
+	    System.out.println(
+	            "ATS Score = "
+	            + result.getAtsScore());
+
+	    return result;
 	}
 
 	public List<AtsAnalysis> getAllAnalysis() {
@@ -302,4 +423,41 @@ public class AtsService {
 		return repository
 				.getBestResume();
 	}
+	public String clearHistory() {
+
+		int result =
+				repository.clearHistory();
+
+		return result >= 0
+				? "ATS History Cleared"
+				: "Failed";
+	}
+
+
+	
+
+	public AtsResult analyzePdfResume(
+	        String absolutePath,
+	        String jobDescription)
+	        throws Exception {
+
+	    return analyzePdfResume(
+	            absolutePath,
+	            jobDescription,
+	            1
+	    );
+	}
+
+	public AtsResult analyzeResume(
+	        String resumeText,
+	        String jobDescription) {
+
+	    return analyzeResume(
+	            resumeText,
+	            jobDescription,
+	            1
+	    );
+	}
+
+	
 }

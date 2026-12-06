@@ -1,13 +1,14 @@
 package com.careerpilot.repository;
 
 import java.util.List;
-import com.careerpilot.model.AtsLeaderboard;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.careerpilot.model.AtsAnalysis;
 import com.careerpilot.model.AtsComparison;
+import com.careerpilot.model.AtsLeaderboard;
 
 @Repository
 public class AtsAnalysisRepository {
@@ -16,6 +17,32 @@ public class AtsAnalysisRepository {
 	private JdbcTemplate jdbcTemplate;
 
 	public int saveAnalysis(AtsAnalysis analysis) {
+
+		System.out.println(
+				"================================");
+
+		System.out.println(
+				"resume_id = "
+				+ analysis.getResumeId());
+
+		System.out.println(
+				"job_description_id = "
+				+ analysis.getJobDescriptionId());
+
+		System.out.println(
+				"ats_score = "
+				+ analysis.getAtsScore());
+
+		System.out.println(
+				"matched_keywords = "
+				+ analysis.getMatchedKeywords());
+
+		System.out.println(
+				"missing_keywords = "
+				+ analysis.getMissingKeywords());
+
+		System.out.println(
+				"================================");
 
 		String sql =
 				"INSERT INTO ats_analysis(resume_id,job_description_id,ats_score,matched_keywords,missing_keywords,recruiter_feedback) VALUES(?,?,?,?,?,?)";
@@ -32,7 +59,8 @@ public class AtsAnalysisRepository {
 
 	public List<AtsAnalysis> getAllAnalysis() {
 
-		String sql = "SELECT * FROM ats_analysis";
+		String sql =
+				"SELECT * FROM ats_analysis";
 
 		return jdbcTemplate.query(
 				sql,
@@ -65,6 +93,7 @@ public class AtsAnalysisRepository {
 					return analysis;
 				});
 	}
+
 	public List<AtsComparison> compareScores() {
 
 		String sql =
@@ -86,18 +115,20 @@ public class AtsAnalysisRepository {
 					return comparison;
 				});
 	}
+
 	public AtsLeaderboard getBestResume() {
 
 		String sql =
 				"""
 				SELECT resume_id,
-				ats_score
+					   ats_score
 				FROM ats_analysis
 				ORDER BY ats_score DESC
 				LIMIT 1
 				""";
 
-		return jdbcTemplate.queryForObject(
+		List<AtsLeaderboard> results =
+				jdbcTemplate.query(
 				sql,
 				(rs, rowNum) -> {
 
@@ -112,5 +143,40 @@ public class AtsAnalysisRepository {
 
 					return leader;
 				});
+
+		if(results.isEmpty()) {
+
+			AtsLeaderboard leader =
+					new AtsLeaderboard();
+
+			leader.setResumeId(0);
+
+			leader.setAtsScore(0);
+
+			return leader;
+		}
+
+		return results.get(0);
+	}
+
+	public int clearHistory() {
+
+		String sql =
+				"DELETE FROM ats_analysis";
+
+		return jdbcTemplate.update(
+				sql);
+	}
+
+	public Integer checkResumeExists(
+			int resumeId) {
+
+		String sql =
+				"SELECT COUNT(*) FROM resumes WHERE id=?";
+
+		return jdbcTemplate.queryForObject(
+				sql,
+				Integer.class,
+				resumeId);
 	}
 }

@@ -31,4 +31,11 @@ public class ResumeController {
 		return resumeService
 				.getResumesByUserId(userId);
 	}
+	@DeleteMapping("/history")
+
+	public String clearResumeHistory() {
+
+		return resumeService
+				.clearResumeHistory();
+	}
 }

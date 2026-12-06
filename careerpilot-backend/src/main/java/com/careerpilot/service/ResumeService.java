@@ -32,4 +32,20 @@ public class ResumeService {
 		return resumeRepository
 				.getResumesByUserId(userId);
 	}
+	public String clearResumeHistory() {
+
+		int result =
+				resumeRepository.clearResumeHistory();
+
+		return result >= 0
+				? "Resume History Cleared"
+				: "Failed";
+	}
+	public Integer getLatestResumeIdByUser(
+	        int userId){
+
+	    return resumeRepository
+	            .getLatestResumeIdByUser(
+	                    userId);
+	}
 }

@@ -35,7 +35,7 @@ public class ResumeRepository {
 
 		return jdbcTemplate.query(
 				sql,
-				(rs, rowNum) -> {
+				(rs,rowNum)->{
 
 					Resume resume =
 							new Resume();
@@ -59,8 +59,41 @@ public class ResumeRepository {
 							rs.getInt("version_number"));
 
 					return resume;
-
 				},
 				userId);
 	}
+
+	public int clearResumeHistory() {
+
+		jdbcTemplate.update(
+				"DELETE FROM ats_analysis");
+
+		return jdbcTemplate.update(
+				"DELETE FROM resumes");
+	}
+	public Integer getLatestResumeIdByUser(
+	        int userId) {
+
+	    String sql =
+
+	    """
+	    SELECT id
+	    FROM resumes
+	    WHERE user_id = ?
+	    ORDER BY id DESC
+	    LIMIT 1
+	    """;
+
+	    List<Integer> ids =
+	    jdbcTemplate.query(
+	            sql,
+	            (rs,rowNum) ->
+	            rs.getInt("id"),
+	            userId);
+
+	    return ids.isEmpty()
+	            ? null
+	            : ids.get(0);
+	}
+	
 }

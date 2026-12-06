@@ -1,92 +1,100 @@
 package com.careerpilot.model;
 
 import java.sql.Date;
-import java.sql.Time;
 
 public class Interview {
 
-	private int id;
-	private int userId;
-	private String companyName;
-	private String roundName;
-	private Date interviewDate;
-	private Time interviewTime;
-	private String meetingLink;
-	private String status;
-	private String feedback;
+    private int id;
+    private int userId;
+    private String companyName;
+    private String roundName;
+    private Date interviewDate;
 
-	public Interview() {
-	}
+    private String interviewTime;
 
-	public int getId() {
-		return id;
-	}
+    private String meetingLink;
+    private String status;
+    private String feedback;
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public Interview() {
+    }
 
-	public int getUserId() {
-		return userId;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setUserId(int userId) {
-		this.userId = userId;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public String getCompanyName() {
-		return companyName;
-	}
+    public int getUserId() {
+        return userId;
+    }
 
-	public void setCompanyName(String companyName) {
-		this.companyName = companyName;
-	}
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
 
-	public String getRoundName() {
-		return roundName;
-	}
+    public String getCompanyName() {
+        return companyName;
+    }
 
-	public void setRoundName(String roundName) {
-		this.roundName = roundName;
-	}
+    public void setCompanyName(
+            String companyName) {
+        this.companyName = companyName;
+    }
 
-	public Date getInterviewDate() {
-		return interviewDate;
-	}
+    public String getRoundName() {
+        return roundName;
+    }
 
-	public void setInterviewDate(Date interviewDate) {
-		this.interviewDate = interviewDate;
-	}
+    public void setRoundName(
+            String roundName) {
+        this.roundName = roundName;
+    }
 
-	public Time getInterviewTime() {
-		return interviewTime;
-	}
+    public Date getInterviewDate() {
+        return interviewDate;
+    }
 
-	public void setInterviewTime(Time interviewTime) {
-		this.interviewTime = interviewTime;
-	}
+    public void setInterviewDate(
+            Date interviewDate) {
+        this.interviewDate = interviewDate;
+    }
 
-	public String getMeetingLink() {
-		return meetingLink;
-	}
+    public String getInterviewTime() {
+        return interviewTime;
+    }
 
-	public void setMeetingLink(String meetingLink) {
-		this.meetingLink = meetingLink;
-	}
+    public void setInterviewTime(
+            String interviewTime) {
+        this.interviewTime = interviewTime;
+    }
 
-	public String getStatus() {
-		return status;
-	}
+    public String getMeetingLink() {
+        return meetingLink;
+    }
 
-	public void setStatus(String status) {
-		this.status = status;
-	}
+    public void setMeetingLink(
+            String meetingLink) {
+        this.meetingLink = meetingLink;
+    }
 
-	public String getFeedback() {
-		return feedback;
-	}
+    public String getStatus() {
+        return status;
+    }
 
-	public void setFeedback(String feedback) {
-		this.feedback = feedback;
-	}
+    public void setStatus(
+            String status) {
+        this.status = status;
+    }
+
+    public String getFeedback() {
+        return feedback;
+    }
+
+    public void setFeedback(
+            String feedback) {
+        this.feedback = feedback;
+    }
 }

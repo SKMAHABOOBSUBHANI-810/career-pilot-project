@@ -1,16 +1,30 @@
+if(!localStorage.getItem("userId")){
+
+    window.location.href =
+    "login.html";
+}
 async function loadResumes(){
 
     try{
 
         const response =
         await fetch(
-        "http://localhost:8080/api/resumes/user/1"
+       `http://localhost:8080/api/resumes/user/${localStorage.getItem("userId")}`
         );
 
         const resumes =
         await response.json();
 
         let rows = "";
+
+        if (!resumes.length) {
+
+            rows =
+            ui.emptyState(
+            "No resume uploads found.",
+            4
+            );
+        }
 
         resumes.forEach(resume => {
 
@@ -35,14 +49,48 @@ async function loadResumes(){
         rows;
 
     }
+
     catch(error){
 
         console.log(error);
 
-        alert(
-        "Unable to load resumes."
+        ui.toast(
+        "Unable to load resumes.",
+        "error"
         );
     }
+}
+
+async function clearResumeHistory() {
+  const confirmDelete = await ui.confirmAction({
+    title: "Clear Resume History?",
+    message: "All resume history records will be permanently removed. This action cannot be undone.",
+    confirmText: "Clear History",
+    cancelText: "Keep History"
+  });
+
+  if (!confirmDelete) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "http://localhost:8080/api/resumes/history",
+      {
+        method: "DELETE"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to clear resume history");
+    }
+
+    ui.toast("Resume history cleared successfully!", "success");
+    await loadResumes();
+  } catch (error) {
+    console.error("CLEAR RESUME HISTORY ERROR:", error);
+    ui.toast("Unable to clear resume history.", "error");
+  }
 }
 
 loadResumes();
