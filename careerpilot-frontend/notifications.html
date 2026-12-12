@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - CareerPilot AI</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">CareerPilot AI</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="applications.html">📄 Applications</a>
+    <a href="interviews.html">🎯 Interviews</a>
+    <a href="ats.html">📊 ATS Analyzer</a>
+    <a href="ats-history.html">📈 ATS History</a>
+    <a href="resume-history.html">📁 Resume History</a>
+    <a href="ats-comparison.html">⚖ ATS Comparison</a>
+    <a href="notifications.html" class="active">
+        🔔 Notifications <span id="sidebarNotifBadge" class="sidebar-badge" style="display: none;">0</span>
+    </a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <div>
+            <h1>🔔 Notifications</h1>
+            <div class="welcome">
+               ✨ Stay updated with interviews
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="markAllReadBtn" class="btn-mark-all" onclick="markAllNotificationsRead()" style="display: none;">
+                ✓ Mark All as Read
+            </button>
+            <button id="clearReadBtn" class="btn-clear-read" onclick="clearReadNotifications()" style="display: none;">
+                🧹 Clear Read
+            </button>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h2 id="unreadCount">0</h2>
+            <p>Unread Notifications</p>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="notif-tabs">
+        <button class="notif-tab active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button class="notif-tab" data-filter="unread" onclick="setFilter('unread', this)">Unread</button>
+        <button class="notif-tab" data-filter="read" onclick="setFilter('read', this)">Read</button>
+    </div>
+
+    <div id="notificationList"></div>
+</div>
+
+<script src="js/ui.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/logout.js"></script>
+<script src="js/notification-badge.js"></script>
+</body>
+</html>

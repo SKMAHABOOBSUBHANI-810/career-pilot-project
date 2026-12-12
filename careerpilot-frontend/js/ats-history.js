@@ -1,123 +1,76 @@
 if (!localStorage.getItem("userId")) {
-
-    window.location.href =
-    "login.html";
+    window.location.href = "login.html";
 }
 
 async function loadHistory() {
+    const table = document.getElementById("historyTable");
+    const userId = localStorage.getItem("userId");
 
-    const table =
-    document.getElementById(
-        "historyTable"
-    );
-
-    if (!table) {
+    if (!table || !userId) {
         return;
     }
 
     try {
-
-        const response =
-        await fetch(
-        "http://localhost:8080/api/ats/history"
+        const response = await fetch(
+            `http://localhost:8080/api/ats/history?userId=${encodeURIComponent(userId)}`
         );
 
         if (!response.ok) {
-
-            throw new Error(
-                "Failed to load ATS history"
-            );
+            throw new Error("Failed to load ATS history");
         }
 
-        const history =
-        await response.json();
-
-        console.log(
-            "ATS History:",
-            history
-        );
+        const history = await response.json();
+        console.log("ATS History:", history);
 
         let rows = "";
 
         if (!history.length) {
-
-            rows =
-            ui.emptyState(
-            "No ATS analysis history available.",
-            6
+            rows = ui.emptyState(
+                "No ATS analysis history available.",
+                6
             );
-
-            table.innerHTML =
-            rows;
-
+            table.innerHTML = rows;
             return;
         }
 
         history.forEach(item => {
-
             rows += `
             <tr>
-
-                <td>
-                    ${item.id}
-                </td>
-
-                <td>
-                    ${item.resumeId}
-                </td>
-
+                <td>${item.id}</td>
+                <td>${item.resumeId}</td>
                 <td>
                     <span class="score-badge">
                         ${item.atsScore}
                     </span>
                 </td>
-
-                <td>
-                    ${item.matchedKeywords}
-                </td>
-
-                <td>
-                    ${item.missingKeywords}
-                </td>
-
-                <td>
-                    ${item.recruiterFeedback}
-                </td>
-
+                <td>${item.matchedKeywords || "-"}</td>
+                <td>${item.missingKeywords || "-"}</td>
+                <td>${item.recruiterFeedback || "-"}</td>
             </tr>
             `;
         });
 
-        table.innerHTML =
-        rows;
+        table.innerHTML = rows;
     }
-    catch(error) {
-
+    catch (error) {
         console.error(error);
-
-        ui.toast(
-            "Unable to load ATS history.",
-            "error"
-        );
+        ui.toast("Unable to load ATS history.", "error");
     }
 }
 
 async function clearAtsHistory() {
+    const userId = localStorage.getItem("userId");
 
-    const confirmDelete =
-    await ui.confirmAction({
+    if (!userId) {
+        window.location.href = "login.html";
+        return;
+    }
 
-        title:
-        "Clear ATS History?",
-
-        message:
-        "All ATS history records will be permanently removed. This action cannot be undone.",
-
-        confirmText:
-        "Clear History",
-
-        cancelText:
-        "Keep History"
+    const confirmDelete = await ui.confirmAction({
+        title: "Clear ATS History?",
+        message: "All your ATS history records will be permanently removed. This action cannot be undone.",
+        confirmText: "Clear History",
+        cancelText: "Keep History"
     });
 
     if (!confirmDelete) {
@@ -125,56 +78,31 @@ async function clearAtsHistory() {
     }
 
     try {
+        const response = await fetch(
+            `http://localhost:8080/api/ats/history?userId=${encodeURIComponent(userId)}`,
+            {
+                method: "DELETE"
+            }
+        );
 
-        const response =
-        await fetch(
-        "http://localhost:8080/api/ats/history",
-        {
-            method: "DELETE"
-        });
-
-        const result =
-        await response.text();
+        const result = await response.text();
 
         if (!response.ok) {
-
-            ui.toast(
-                result ||
-                "Unable to clear ATS history.",
-                "error"
-            );
-
+            ui.toast(result || "Unable to clear ATS history.", "error");
             return;
         }
 
-        ui.toast(
-            "ATS History Cleared Successfully"
-        );
-
+        ui.toast("ATS History Cleared Successfully");
         loadHistory();
     }
-    catch(error) {
-
+    catch (error) {
         console.error(error);
-
-        ui.toast(
-            "Unable to connect to the server.",
-            "error"
-        );
+        ui.toast("Unable to connect to the server.", "error");
     }
 }
 
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
-
-        if (
-            document.getElementById(
-                "historyTable"
-            )
-        ) {
-
-            loadHistory();
-        }
+document.addEventListener("DOMContentLoaded", () => {
+    if (document.getElementById("historyTable")) {
+        loadHistory();
     }
-);
+});

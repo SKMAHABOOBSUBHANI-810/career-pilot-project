@@ -179,4 +179,90 @@ public class AtsAnalysisRepository {
 				Integer.class,
 				resumeId);
 	}
+	public List<AtsAnalysis> getAnalysisByUserId(int userId) {
+
+	    String sql =
+	            "SELECT a.* FROM ats_analysis a " +
+	            "JOIN resumes r ON a.resume_id = r.id " +
+	            "WHERE r.user_id = ? " +
+	            "ORDER BY a.id DESC";
+
+	    return jdbcTemplate.query(
+	            sql,
+	            (rs, rowNum) -> {
+
+	                AtsAnalysis analysis = new AtsAnalysis();
+
+	                analysis.setId(rs.getInt("id"));
+	                analysis.setResumeId(rs.getInt("resume_id"));
+	                analysis.setJobDescriptionId(rs.getInt("job_description_id"));
+	                analysis.setAtsScore(rs.getInt("ats_score"));
+	                analysis.setMatchedKeywords(rs.getString("matched_keywords"));
+	                analysis.setMissingKeywords(rs.getString("missing_keywords"));
+	                analysis.setRecruiterFeedback(rs.getString("recruiter_feedback"));
+
+	                return analysis;
+	            },
+	            userId);
+	}
+
+	public int clearHistoryByUserId(int userId) {
+
+	    String sql =
+	            "DELETE a FROM ats_analysis a " +
+	            "JOIN resumes r ON a.resume_id = r.id " +
+	            "WHERE r.user_id = ?";
+
+	    return jdbcTemplate.update(sql, userId);
+	}
+	public List<AtsComparison> compareScoresByUserId(int userId) {
+
+	    String sql =
+	            "SELECT a.resume_id, a.ats_score " +
+	            "FROM ats_analysis a " +
+	            "JOIN resumes r ON a.resume_id = r.id " +
+	            "WHERE r.user_id = ? " +
+	            "ORDER BY a.id DESC";
+
+	    return jdbcTemplate.query(
+	            sql,
+	            (rs, rowNum) -> {
+	                AtsComparison comparison = new AtsComparison();
+	                comparison.setResumeId(rs.getInt("resume_id"));
+	                comparison.setAtsScore(rs.getInt("ats_score"));
+	                return comparison;
+	            },
+	            userId);
+	}
+
+	public AtsLeaderboard getBestResumeByUserId(int userId) {
+
+	    String sql =
+	            "SELECT a.resume_id, a.ats_score " +
+	            "FROM ats_analysis a " +
+	            "JOIN resumes r ON a.resume_id = r.id " +
+	            "WHERE r.user_id = ? " +
+	            "ORDER BY a.ats_score DESC, a.id DESC " +
+	            "LIMIT 1";
+
+	    List<AtsLeaderboard> results =
+	            jdbcTemplate.query(
+	            sql,
+	            (rs, rowNum) -> {
+	                AtsLeaderboard leader = new AtsLeaderboard();
+	                leader.setResumeId(rs.getInt("resume_id"));
+	                leader.setAtsScore(rs.getInt("ats_score"));
+	                return leader;
+	            },
+	            userId);
+
+	    if (results.isEmpty()) {
+	        AtsLeaderboard leader = new AtsLeaderboard();
+	        leader.setResumeId(0);
+	        leader.setAtsScore(0);
+	        return leader;
+	    }
+
+	    return results.get(0);
+	}
 }

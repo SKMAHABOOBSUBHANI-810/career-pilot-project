@@ -63,4 +63,20 @@ public class UserRepository {
 			return null;
 		}
 	}
+	public int updatePassword(
+	        String email,
+	        String password) {
+
+	    String sql =
+	    """
+	    UPDATE users
+	    SET password=?
+	    WHERE email=?
+	    """;
+
+	    return jdbcTemplate.update(
+	            sql,
+	            password,
+	            email);
+	}
 }

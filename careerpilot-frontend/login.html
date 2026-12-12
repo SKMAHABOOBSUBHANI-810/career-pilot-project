@@ -40,6 +40,8 @@
                 <input
                     type="email"
                     id="email"
+                    name="email"
+                    autocomplete="username"
                     placeholder="Enter your email">
 
             </div>
@@ -51,28 +53,37 @@
                 <input
                     type="password"
                     id="password"
+                    name="password"
+                    autocomplete="current-password"
                     placeholder="Enter your password">
 
             </div>
 
-            <button class="btn"
-                    onclick="login()">
+            <button
+                id="loginBtn"
+                class="btn"
+                onclick="login()">
 
                 Login
 
             </button>
 
-            <div class="bottom-link">
+<div class="bottom-link">
 
-                New User?
+    <p>
+        New User ?
+        <a href="register.html">
+            Create Account
+        </a>
+    </p>
 
-                <a href="register.html">
+    <p style="margin-top:10px;">
+        <a href="forgot-password.html">
+            Forgot Password?
+        </a>
+    </p>
 
-                    Create Account
-
-                </a>
-
-            </div>
+</div>
 
         </div>
 

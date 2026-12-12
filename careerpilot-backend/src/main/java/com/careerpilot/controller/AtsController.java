@@ -1,4 +1,5 @@
 package com.careerpilot.controller;
+
 import com.careerpilot.model.Resume;
 import com.careerpilot.service.ResumeService;
 import java.io.File;
@@ -23,8 +24,10 @@ public class AtsController {
 
 	@Autowired
 	private AtsService atsService;
+
 	@Autowired
 	private ResumeService resumeService;
+
 	@PostMapping
 	public String saveAnalysis(
 			@RequestBody AtsAnalysis analysis) {
@@ -43,81 +46,78 @@ public class AtsController {
 
 	@PostMapping("/analyze-pdf")
 	public AtsResult analyzePdfResume(
-	        @RequestBody PdfAtsRequest request)
-	        throws Exception {
+			@RequestBody PdfAtsRequest request)
+			throws Exception {
 
-	    return atsService.analyzePdfResume(
-	            request.getPdfPath(),
-	            request.getJobDescription(),
-	            1);
+		return atsService.analyzePdfResume(
+				request.getPdfPath(),
+				request.getJobDescription(),
+				1);
 	}
+
 	@PostMapping("/upload")
-
 	public AtsResult uploadResume(
+			@RequestParam("resume") MultipartFile resume,
+			@RequestParam("jobDescription") String jobDescription,
+			@RequestParam("userId") int userId)
+			throws Exception {
 
-	 @RequestParam("resume") MultipartFile resume,
+		File tempFile = File.createTempFile("resume", ".pdf");
+		resume.transferTo(tempFile);
 
-	 @RequestParam("jobDescription") String jobDescription,
+		Resume resumeRecord = new Resume();
+		resumeRecord.setUserId(userId);
+		resumeRecord.setResumeName(resume.getOriginalFilename());
+		resumeRecord.setFilePath(tempFile.getAbsolutePath());
+		resumeRecord.setVersionNumber(1);
 
-	 @RequestParam("userId") int userId)
+		resumeService.saveResume(resumeRecord);
 
-	 throws Exception {
-
-	 File tempFile =
-
-	 File.createTempFile(
-
-	 "resume",
-
-	 ".pdf");
-
-	 resume.transferTo(tempFile);
-
-	 Resume resumeRecord =
-
-	 new Resume();
-
-	 resumeRecord.setUserId(
-	 userId);
-
-	 resumeRecord.setResumeName(
-	 resume.getOriginalFilename());
-
-	 resumeRecord.setFilePath(
-	 tempFile.getAbsolutePath());
-
-	 resumeRecord.setVersionNumber(
-	 1);
-
-	 resumeService.saveResume(
-	 resumeRecord);
-
-	 return atsService.analyzePdfResume(
-			    tempFile.getAbsolutePath(),
-			    jobDescription,
-			    userId);
-
+		return atsService.analyzePdfResume(
+				tempFile.getAbsolutePath(),
+				jobDescription,
+				userId);
 	}
-
 
 	@GetMapping("/history")
-	public List<AtsAnalysis> getHistory() {
+	public List<AtsAnalysis> getHistory(
+			@RequestParam(required = false) Integer userId) {
+
+		if (userId != null) {
+			return atsService.getAnalysisByUserId(userId);
+		}
 		return atsService.getAllAnalysis();
 	}
 
 	@GetMapping("/compare")
-	public List<AtsComparison> compareScores() {
-		return atsService.compareScores();
+	public List<AtsComparison> compareScores(
+	        @RequestParam(required = false) Integer userId) {
+
+	    if (userId != null) {
+	        return atsService.compareScoresByUserId(userId);
+	    }
+	    return atsService.compareScores();
 	}
 
 	@GetMapping("/best-resume")
-	public AtsLeaderboard getBestResume() {
-		return atsService.getBestResume();
+	public AtsLeaderboard getBestResume(
+	        @RequestParam(required = false) Integer userId) {
+
+	    if (userId != null) {
+	        return atsService.getBestResumeByUserId(userId);
+	    }
+	    return atsService.getBestResume();
 	}
+	
+
 	@DeleteMapping("/history")
+	public String clearHistory(
+			@RequestParam(required = false) Integer userId) {
 
-	public String clearHistory() {
-
+		if (userId != null) {
+			return atsService.clearHistoryByUserId(userId);
+		}
 		return atsService.clearHistory();
 	}
+	
 }

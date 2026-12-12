@@ -1,19 +1,23 @@
-if(!localStorage.getItem("userId")){
-
-    window.location.href =
-    "login.html";
+if (!localStorage.getItem("userId")) {
+    window.location.href = "login.html";
 }
-async function loadComparison(){
 
-    try{
+async function loadComparison() {
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+        return;
+    }
 
-        const response =
-        await fetch(
-        "http://localhost:8080/api/ats/compare"
+    try {
+        const response = await fetch(
+            `http://localhost:8080/api/ats/compare?userId=${encodeURIComponent(userId)}`
         );
 
-        const scores =
-        await response.json();
+        if (!response.ok) {
+            throw new Error("Failed to load ATS comparison");
+        }
+
+        const scores = await response.json();
 
         let rows = "";
         if (!scores.length) {
@@ -21,72 +25,53 @@ async function loadComparison(){
         }
 
         scores.forEach(item => {
-
             rows += `
-
             <tr>
-
                 <td>${ui.escapeHtml(item.resumeId)}</td>
-
                 <td>
-
                     <span class="score-badge">
-
                         ${ui.escapeHtml(item.atsScore)}
-
                     </span>
-
                 </td>
-
             </tr>
-
             `;
         });
 
-        document.getElementById(
-        "comparisonTable"
-        ).innerHTML = rows;
-
+        document.getElementById("comparisonTable").innerHTML = rows;
     }
-
-    catch(error){
-
+    catch (error) {
         console.log(error);
-
         ui.toast("Unable to load ATS comparison.", "error");
     }
 }
 
-async function loadBestResume(){
-
-    try{
-
-        const response =
-        await fetch(
-        "http://localhost:8080/api/ats/best-resume"
-        );
-
-        const best =
-        await response.json();
-
-        document.getElementById(
-        "bestResumeId"
-        ).innerHTML =
-        best.resumeId;
-
-        document.getElementById(
-        "bestResumeScore"
-        ).innerHTML =
-        best.atsScore;
-
+async function loadBestResume() {
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+        return;
     }
 
-    catch(error){
+    try {
+        const response = await fetch(
+            `http://localhost:8080/api/ats/best-resume?userId=${encodeURIComponent(userId)}`
+        );
 
+        if (!response.ok) {
+            throw new Error("Failed to load best resume");
+        }
+
+        const best = await response.json();
+
+        document.getElementById("bestResumeId").innerHTML =
+            best.resumeId || "-";
+
+        document.getElementById("bestResumeScore").innerHTML =
+            best.atsScore || "0";
+    }
+    catch (error) {
         console.log(error);
     }
 }
 
 loadComparison();
-
 loadBestResume();

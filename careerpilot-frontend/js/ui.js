@@ -1,4 +1,3 @@
-
 (function () {
     let dialogSequence = 0;
 
@@ -11,6 +10,14 @@
     }
 
     function toast(message, type = "success") {
+        let cleanMessage = message;
+        if (typeof message === "string" && message.trim().startsWith("{")) {
+            try {
+                const parsed = JSON.parse(message);
+                if (parsed.message) cleanMessage = parsed.message;
+            } catch (e) {}
+        }
+
         let container = document.querySelector(".toast-container");
         if (!container) {
             container = document.createElement("div");
@@ -22,8 +29,7 @@
 
         const item = document.createElement("div");
         item.className = `toast toast-${type}`;
-        item.innerHTML = `<span class="toast-icon">${type === "error" ? "!" : "✓"}</span>
-                          <span>${escapeHtml(message)}</span>`;
+        item.innerHTML = `<span class="toast-icon">${type === "error" ? "!" : "✓"}</span><span>${escapeHtml(cleanMessage)}</span>`;
         container.appendChild(item);
 
         requestAnimationFrame(() => item.classList.add("toast-visible"));
@@ -65,61 +71,61 @@
     }
 
     function showDialog({
-    title,
-    message,
-    confirmText,
-    cancelText = "Cancel",
-    tone = "info",
-    inputValue,
-    label = "Status",
-    options = null
-  }) {
-    return new Promise((resolve) => {
-      const hasInput = inputValue !== undefined;
-      const hasOptions = Array.isArray(options) && options.length > 0;
-      const allOptions =
-        hasOptions && inputValue && !options.includes(inputValue)
-          ? [inputValue, ...options]
-          : options;
+        title,
+        message,
+        confirmText,
+        cancelText = "Cancel",
+        tone = "info",
+        inputValue,
+        label = "Status",
+        options = null
+    }) {
+        return new Promise((resolve) => {
+            const hasInput = inputValue !== undefined;
+            const hasOptions = Array.isArray(options) && options.length > 0;
+            const allOptions =
+                hasOptions && inputValue && !options.includes(inputValue)
+                    ? [inputValue, ...options]
+                    : options;
 
-      const dialogId = `ui-dialog-${++dialogSequence}`;
-      const previousFocus = document.activeElement;
-      const backdrop = document.createElement("div");
-      backdrop.className = "ui-dialog-backdrop";
-      backdrop.innerHTML = `
-        <section class="ui-dialog ui-dialog-${tone}"
-          role="${hasInput ? "dialog" : "alertdialog"}"
-          aria-modal="true"
-          aria-labelledby="${dialogId}-title"
-          aria-describedby="${dialogId}-message">
-          <div class="ui-dialog-heading">
-            <span class="ui-dialog-icon" aria-hidden="true">${tone === "danger" ? "!" : "/"}</span>
-            <div>
-              <h2 id="${dialogId}-title">${escapeHtml(title)}</h2>
-              <p id="${dialogId}-message">${escapeHtml(message)}</p>
-            </div>
-          </div>
-          ${hasInput ? `
-            <label class="ui-dialog-label" for="${dialogId}-input">${escapeHtml(label)}</label>
-            ${hasOptions
-              ? `<select class="ui-dialog-input" id="${dialogId}-input">
-                  ${allOptions
-                    .map(
-                      (opt) =>
-                        `<option value="${escapeHtml(opt)}" ${opt === inputValue ? "selected" : ""}>${escapeHtml(opt)}</option>`
-                    )
-                    .join("")}
-                </select>`
-              : `<input class="ui-dialog-input" id="${dialogId}-input" type="text" maxlength="120" value="${escapeHtml(inputValue)}" />`
-            }
-            <p class="ui-dialog-error" role="alert" hidden>Please select or enter a status.</p>
-          ` : ""}
-          <div class="ui-dialog-actions">
-            <button class="ui-dialog-button ui-dialog-cancel" type="button">${escapeHtml(cancelText)}</button>
-            <button class="ui-dialog-button ui-dialog-confirm ${tone === "danger" ? "danger" : ""}" type="button">${escapeHtml(confirmText)}</button>
-          </div>
-        </section>
-      `;
+            const dialogId = `ui-dialog-${++dialogSequence}`;
+            const previousFocus = document.activeElement;
+            const backdrop = document.createElement("div");
+            backdrop.className = "ui-dialog-backdrop";
+            backdrop.innerHTML = `
+                <section class="ui-dialog ui-dialog-${tone}"
+                    role="${hasInput ? "dialog" : "alertdialog"}"
+                    aria-modal="true"
+                    aria-labelledby="${dialogId}-title"
+                    aria-describedby="${dialogId}-message">
+                    <div class="ui-dialog-heading">
+                        <span class="ui-dialog-icon" aria-hidden="true">${tone === "danger" ? "!" : "/"}</span>
+                        <div>
+                            <h2 id="${dialogId}-title">${escapeHtml(title)}</h2>
+                            <p id="${dialogId}-message">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                    ${hasInput ? `
+                        <label class="ui-dialog-label" for="${dialogId}-input">${escapeHtml(label)}</label>
+                        ${hasOptions
+                            ? `<select class="ui-dialog-input" id="${dialogId}-input">
+                                ${allOptions
+                                    .map(
+                                        (opt) =>
+                                            `<option value="${escapeHtml(opt)}" ${opt === inputValue ? "selected" : ""}>${escapeHtml(opt)}</option>`
+                                    )
+                                    .join("")}
+                            </select>`
+                            : `<input class="ui-dialog-input" id="${dialogId}-input" type="text" maxlength="120" value="${escapeHtml(inputValue)}" />`
+                        }
+                        <p class="ui-dialog-error" role="alert" hidden>Please select or enter a status.</p>
+                    ` : ""}
+                    <div class="ui-dialog-actions">
+                        <button class="ui-dialog-button ui-dialog-cancel" type="button">${escapeHtml(cancelText)}</button>
+                        <button class="ui-dialog-button ui-dialog-confirm ${tone === "danger" ? "danger" : ""}" type="button">${escapeHtml(confirmText)}</button>
+                    </div>
+                </section>
+            `;
 
             const panel = backdrop.querySelector(".ui-dialog");
             const cancelButton = backdrop.querySelector(".ui-dialog-cancel");
@@ -161,10 +167,30 @@
                     return;
                 }
 
-                const focusable = panel.querySelectorAll("button, input, select");
+                if (event.key === "Enter") {
+                    if (document.activeElement === cancelButton) {
+                        event.preventDefault();
+                        finish(hasInput ? null : false);
+                        return;
+                    }
+                    event.preventDefault();
+                    handleConfirm();
+                    return;
+                }
+
+                if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                    if (document.activeElement === cancelButton || document.activeElement === confirmButton) {
+                        event.preventDefault();
+                        const nextBtn = document.activeElement === cancelButton ? confirmButton : cancelButton;
+                        nextBtn.focus();
+                        return;
+                    }
+                }
 
                 if (event.key === "Tab") {
-                    const focusable = panel.querySelectorAll("button, input");
+                    const focusable = panel.querySelectorAll("button, input, select");
+                    if (focusable.length === 0) return;
+
                     const first = focusable[0];
                     const last = focusable[focusable.length - 1];
                     if (event.shiftKey && document.activeElement === first) {
@@ -210,10 +236,9 @@
     function emptyState(message, colspan) {
         return `<tr><td colspan="${colspan || 1}">
                     <div class="table-empty-state">
-                        <span class="empty-icon">—</span>
-                        <p>${escapeHtml(message)}</p>
-                    </div>
-                </td></tr>`;
+                    <span class="empty-icon">—</span>
+        <p>${escapeHtml(message)}</p>
+    </div></td></tr>`;
     }
 
     function initPasswordToggles() {
@@ -279,6 +304,26 @@
         }, { passive: true });
     }
 
+    function initGlobalKeyboardSupport() {
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter") return;
+            if (document.body.classList.contains("ui-dialog-open")) return;
+
+            const active = document.activeElement;
+            if (!active || active.tagName !== "INPUT") return;
+            if (active.form) return;
+
+            const container = active.closest(".glass-card, .recent-box, .card");
+            if (!container) return;
+
+            const primaryBtn = container.querySelector("button.btn, button[type='submit'], button:not(.password-toggle)");
+            if (primaryBtn && !primaryBtn.disabled) {
+                event.preventDefault();
+                primaryBtn.click();
+            }
+        });
+    }
+
     window.ui = {
         toast,
         setButtonLoading,
@@ -293,5 +338,6 @@
         initPasswordToggles();
         initActiveNavigation();
         initInteractiveBackground();
+        initGlobalKeyboardSupport();
     });
 })();

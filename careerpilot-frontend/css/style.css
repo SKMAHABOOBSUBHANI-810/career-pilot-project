@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+@import url('https://googleapis.com');
 
 :root {
     --navy-950: #080d1c;
@@ -415,4 +415,74 @@ body::after {
         animation-duration: .01ms !important;
         transition-duration: .01ms !important;
     }
+}
+
+.notification-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+}
+
+.notification-card.unread {
+    border-left: 4px solid #4f8cff;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-header h3 {
+    margin: 0;
+}
+
+.notification-message {
+    margin: 12px 0;
+}
+
+.notification-time {
+    color: #aeb8c8;
+}
+
+.status-badge {
+    background: #2e7dff;
+    color: white;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.notification-stat {
+    text-align: center;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.notification-stat span {
+    display: block;
+    font-size: 24px;
+}
+/* Keep dark navy theme when browser autofills inputs */
+.input-group input:-webkit-autofill,
+.input-group input:-webkit-autofill:hover,
+.input-group input:-webkit-autofill:focus,
+.input-group input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #0c1226 inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff !important;
+    border-color: rgba(139, 124, 246, .48) !important;
+    transition: background-color 5000s ease-in-out 0s;
 }

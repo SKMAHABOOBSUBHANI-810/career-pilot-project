@@ -458,6 +458,21 @@ public class AtsService {
 	            1
 	    );
 	}
+	public List<AtsAnalysis> getAnalysisByUserId(int userId) {
+	    return repository.getAnalysisByUserId(userId);
+	}
+
+	public String clearHistoryByUserId(int userId) {
+	    int result = repository.clearHistoryByUserId(userId);
+	    return result >= 0 ? "ATS History Cleared" : "Failed";
+	}
+	public List<AtsComparison> compareScoresByUserId(int userId) {
+	    return repository.compareScoresByUserId(userId);
+	}
+
+	public AtsLeaderboard getBestResumeByUserId(int userId) {
+	    return repository.getBestResumeByUserId(userId);
+	}
 
 	
 }

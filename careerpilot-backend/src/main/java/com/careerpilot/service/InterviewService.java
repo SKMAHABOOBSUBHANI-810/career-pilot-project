@@ -1,5 +1,5 @@
 package com.careerpilot.service;
-
+import com.careerpilot.model.Notification;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +13,8 @@ public class InterviewService {
 
 	@Autowired
 	private InterviewRepository interviewRepository;
-
+	@Autowired
+	private NotificationService notificationService;
 	public String scheduleInterview(
 			Interview interview) {
 
@@ -25,8 +26,30 @@ public class InterviewService {
 		}
 
 		int result =
-				interviewRepository.saveInterview(
-						interview);
+		        interviewRepository.saveInterview(
+		                interview);
+
+		if(result > 0) {
+
+		    Notification notification =
+		            new Notification();
+
+		    notification.setUserId(
+		            interview.getUserId());
+
+		    notification.setTitle(
+		            "Interview Scheduled");
+
+		    notification.setMessage(
+		            "Your interview with "
+		            + interview.getCompanyName()
+		            + " is scheduled on "
+		            + interview.getInterviewDate());
+
+		    notificationService
+		            .saveNotification(
+		                    notification);
+		}
 
 		if(result > 0) {
 
