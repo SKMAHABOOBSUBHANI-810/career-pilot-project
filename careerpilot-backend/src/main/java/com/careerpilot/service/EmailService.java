@@ -74,7 +74,7 @@ public class EmailService {
                     + "}";
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("https://brevo.com"))
+            		.uri(URI.create("https://" + "api.brevo.com" + "/v3/smtp/email"))
                     .header("accept", "application/json")
                     .header("api-key", brevoApiKey)
                     .header("content-type", "application/json")
