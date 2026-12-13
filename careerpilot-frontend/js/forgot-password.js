@@ -22,6 +22,8 @@ function startOtpTimer() {
         if (seconds < 0) {
             clearInterval(timer);
             button.disabled = false;
+            button.style.opacity = "1";
+            button.style.cursor = "pointer";
             button.textContent = "Resend Verification Code";
         }
 
@@ -31,10 +33,20 @@ function startOtpTimer() {
 async function generateOtp() {
 
     const email = document.getElementById("email").value.trim();
+    const button = document.getElementById("sendOtpBtn");
 
     if (!email) {
         ui.toast("Please enter your email address.", "error");
         return;
+    }
+
+    const originalText = button ? button.textContent : "Send Verification Code";
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Sending Verification Code...";
+        button.style.opacity = "0.7";
+        button.style.cursor = "not-allowed";
     }
 
     try {
@@ -64,6 +76,13 @@ async function generateOtp() {
             } else {
                 ui.toast(errorMessage, "error");
             }
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = originalText;
+                button.style.opacity = "1";
+                button.style.cursor = "pointer";
+            }
             return;
         }
 
@@ -72,7 +91,12 @@ async function generateOtp() {
         document.getElementById("otpSection").style.display = "block";
         document.getElementById("email").disabled = true;
         document.getElementById("emailVerified").style.display = "block";
-        document.getElementById("sendOtpBtn").style.display = "none";
+
+        if (button) {
+            button.style.display = "none";
+            button.style.opacity = "1";
+            button.style.cursor = "pointer";
+        }
 
         ui.toast(
             "Verification code sent successfully. Please check your email inbox.",
@@ -84,6 +108,13 @@ async function generateOtp() {
     } catch (error) {
         console.error(error);
         ui.toast("Unable to send verification code. Please try again later.", "error");
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = originalText;
+            button.style.opacity = "1";
+            button.style.cursor = "pointer";
+        }
     }
 }
 
