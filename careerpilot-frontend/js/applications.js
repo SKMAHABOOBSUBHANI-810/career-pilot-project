@@ -14,7 +14,7 @@ async function loadApplications() {
 
         const response =
         await fetch(
-        `http://localhost:8080/api/applications/user/${localStorage.getItem("userId")}`
+        `https://careerpilot-backend-ovtm.onrender.com/api/applications/user/${localStorage.getItem("userId")}`
         );
 
         if (!response.ok) {
@@ -115,7 +115,7 @@ async function loadApplications() {
   };
 
   try {
-    const response = await fetch("http://localhost:8080/api/applications", {
+    const response = await fetch("https://careerpilot-backend-ovtm.onrender.com/api/applications", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -157,7 +157,7 @@ async function editApplication(id, currentStatus = "APPLIED") {
   }
 
   try {
-    const response = await fetch(`http://localhost:8080/api/applications/${id}/status`, {
+    const response = await fetch(`https://careerpilot-backend-ovtm.onrender.com/api/applications/${id}/status`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json"
@@ -190,7 +190,7 @@ async function deleteApplication(id) {
   if (!confirmDelete) return;
 
   try {
-    const response = await fetch(`http://localhost:8080/api/applications/${id}`, {
+    const response = await fetch(`https://careerpilot-backend-ovtm.onrender.com/api/applications/${id}`, {
       method: "DELETE"
     });
 

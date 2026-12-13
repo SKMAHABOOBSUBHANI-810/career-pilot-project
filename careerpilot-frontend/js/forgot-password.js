@@ -40,7 +40,7 @@ async function generateOtp() {
     try {
 
         const response = await fetch(
-            "http://localhost:8080/api/password-reset/generate-otp",
+            "https://careerpilot-backend-ovtm.onrender.com/api/password-reset/generate-otp",
             {
                 method: "POST",
                 headers: {
@@ -100,7 +100,7 @@ async function verifyOtp() {
     try {
 
         const response = await fetch(
-            "http://localhost:8080/api/password-reset/verify-otp",
+            "https://careerpilot-backend-ovtm.onrender.com/api/password-reset/verify-otp",
             {
                 method: "POST",
                 headers: {
@@ -168,7 +168,7 @@ async function resetPassword() {
     try {
 
         const response = await fetch(
-            "http://localhost:8080/api/password-reset/reset-password",
+            "https://careerpilot-backend-ovtm.onrender.com/api/password-reset/reset-password",
             {
                 method: "POST",
                 headers: {

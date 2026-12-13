@@ -11,7 +11,7 @@ async function loadNotificationBadge() {
 
         const response =
             await fetch(
-                `http://localhost:8080/api/notifications/${userId}`
+                `https://careerpilot-backend-ovtm.onrender.com/api/notifications/${userId}`
             );
 
         const notifications =

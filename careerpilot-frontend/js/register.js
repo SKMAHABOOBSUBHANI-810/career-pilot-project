@@ -26,7 +26,7 @@ async function registerUser(){
 
     ui.setButtonLoading(button, true, "Creating account");
     try {
-        const response = await fetch("http://localhost:8080/api/auth/register", {
+        const response = await fetch("https://careerpilot-backend-ovtm.onrender.com/api/auth/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

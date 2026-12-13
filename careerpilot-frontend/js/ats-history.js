@@ -12,7 +12,7 @@ async function loadHistory() {
 
     try {
         const response = await fetch(
-            `http://localhost:8080/api/ats/history?userId=${encodeURIComponent(userId)}`
+            `https://careerpilot-backend-ovtm.onrender.com/api/ats/history?userId=${encodeURIComponent(userId)}`
         );
 
         if (!response.ok) {
@@ -79,7 +79,7 @@ async function clearAtsHistory() {
 
     try {
         const response = await fetch(
-            `http://localhost:8080/api/ats/history?userId=${encodeURIComponent(userId)}`,
+            `https://careerpilot-backend-ovtm.onrender.com/api/ats/history?userId=${encodeURIComponent(userId)}`,
             {
                 method: "DELETE"
             }

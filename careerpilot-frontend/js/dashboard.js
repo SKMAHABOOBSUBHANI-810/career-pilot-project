@@ -9,7 +9,7 @@ async function loadHistory() {
 
         const response =
         await fetch(
-        "http://localhost:8080/api/ats/history"
+        "https://careerpilot-backend-ovtm.onrender.com/api/ats/history"
         );
 
         const history =
@@ -107,7 +107,7 @@ async function clearAtsHistory() {
 
         const response =
         await fetch(
-        "http://localhost:8080/api/ats/history",
+        "https://careerpilot-backend-ovtm.onrender.com/api/ats/history",
         {
             method: "DELETE"
         });
@@ -153,7 +153,7 @@ async function loadDashboard() {
 
   try {
     const response = await fetch(
-      `http://localhost:8080/api/dashboard/user/${userId}`
+      `https://careerpilot-backend-ovtm.onrender.com/api/dashboard/user/${userId}`
     );
 
     if (!response.ok) {
@@ -209,7 +209,7 @@ async function loadRecentApplications(userId) {
 
   try {
     const res = await fetch(
-      `http://localhost:8080/api/applications/user/${userId}`
+      `https://careerpilot-backend-ovtm.onrender.com/api/applications/user/${userId}`
     );
 
     if (!res.ok) return;

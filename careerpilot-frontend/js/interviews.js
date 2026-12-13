@@ -32,7 +32,7 @@ async function scheduleInterview() {
   };
 
   try {
-    const response = await fetch("http://localhost:8080/api/interviews", {
+    const response = await fetch("https://careerpilot-backend-ovtm.onrender.com/api/interviews", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -58,7 +58,7 @@ async function scheduleInterview() {
 async function loadInterviews() {
   try {
     const response = await fetch(
-      `http://localhost:8080/api/interviews/user/${localStorage.getItem("userId")}`
+      `https://careerpilot-backend-ovtm.onrender.com/api/interviews/user/${localStorage.getItem("userId")}`
     );
 
     if (!response.ok) {
@@ -128,7 +128,7 @@ async function editInterview(id, currentStatus) {
 
   try {
     const response = await fetch(
-      `http://localhost:8080/api/interviews/${id}/status`,
+      `https://careerpilot-backend-ovtm.onrender.com/api/interviews/${id}/status`,
       {
         method: "PUT",
         headers: {
@@ -167,7 +167,7 @@ async function deleteInterview(id) {
   }
 
   try {
-    const response = await fetch(`http://localhost:8080/api/interviews/${id}`, {
+    const response = await fetch(`https://careerpilot-backend-ovtm.onrender.com/api/interviews/${id}`, {
       method: "DELETE"
     });
 

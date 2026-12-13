@@ -35,7 +35,7 @@ async function login() {
 
         const response =
             await fetch(
-                "http://localhost:8080/api/auth/login",
+                "https://careerpilot-backend-ovtm.onrender.com/api/auth/login",
                 {
                     method: "POST",
                     headers: {

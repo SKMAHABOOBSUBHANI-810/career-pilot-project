@@ -10,7 +10,7 @@ async function loadComparison() {
 
     try {
         const response = await fetch(
-            `http://localhost:8080/api/ats/compare?userId=${encodeURIComponent(userId)}`
+            `https://careerpilot-backend-ovtm.onrender.com/api/ats/compare?userId=${encodeURIComponent(userId)}`
         );
 
         if (!response.ok) {
@@ -53,7 +53,7 @@ async function loadBestResume() {
 
     try {
         const response = await fetch(
-            `http://localhost:8080/api/ats/best-resume?userId=${encodeURIComponent(userId)}`
+            `https://careerpilot-backend-ovtm.onrender.com/api/ats/best-resume?userId=${encodeURIComponent(userId)}`
         );
 
         if (!response.ok) {

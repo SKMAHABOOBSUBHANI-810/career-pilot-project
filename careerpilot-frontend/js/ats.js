@@ -69,7 +69,7 @@ async function analyzeResume(){
         );
         const response =
         await fetch(
-        "http://localhost:8080/api/ats/upload",
+        "https://careerpilot-backend-ovtm.onrender.com/api/ats/upload",
         {
             method:"POST",
             body:formData

@@ -9,7 +9,7 @@ async function loadResumes(){
 
         const response =
         await fetch(
-       `http://localhost:8080/api/resumes/user/${localStorage.getItem("userId")}`
+       `https://careerpilot-backend-ovtm.onrender.com/api/resumes/user/${localStorage.getItem("userId")}`
         );
 
         const resumes =
@@ -75,7 +75,7 @@ async function clearResumeHistory() {
 
   try {
     const response = await fetch(
-      "http://localhost:8080/api/resumes/history",
+      "https://careerpilot-backend-ovtm.onrender.com/api/resumes/history",
       {
         method: "DELETE"
       }

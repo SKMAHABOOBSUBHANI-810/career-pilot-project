@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8080/api/notifications";
+const API_BASE = "https://careerpilot-backend-ovtm.onrender.com/api/notifications";
 let currentNotifications = [];
 let activeFilter = "all";
 let knownNotificationIds = new Set();
